@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USL Market Score Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d0f12;
+  --bg2: #13161b;
+  --bg3: #1a1e25;
+  --bg4: #20252e;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #8b909e;
+  --text3: #565c6b;
+  --accent: #4f8ef7;
+  --accent2: #2d6ef0;
+  --green: #3ecf8e;
+  --amber: #f5a623;
+  --red: #f05454;
+  --blue: #4f8ef7;
+  --radius: 10px;
+  --radius-lg: 14px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.header {
+  border-bottom: 1px solid var(--border);
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: rgba(13,15,18,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.logo-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+}
+
+.main { padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 24px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px;
+  width: fit-content;
+}
+
+.tab {
+  padding: 7px 18px;
+  border-radius: 7px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text2);
+  background: transparent;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  transition: all 0.15s;
+}
+
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--bg4); color: var(--text); font-weight: 500; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* SUMMARY CARDS */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+}
+
+.summary-card .sc-label {
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  font-family: 'DM Mono', monospace;
+}
+
+.summary-card .sc-val {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.summary-card .sc-sub {
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* FILTERS */
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.filter-label {
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-family: 'DM Mono', monospace;
+}
+
+select {
+  padding: 6px 12px;
+  font-size: 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23565c6b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+select:focus { border-color: var(--accent); }
+
+/* QUADRANT */
+.quadrant-outer {
+  position: relative;
+  padding-left: 56px;
+  padding-bottom: 32px;
+}
+
+.axis-y-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 32px;
+  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.axis-y-label span {
+  font-size: 11px;
+  color: var(--text3);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.06em;
+  font-family: 'DM Mono', monospace;
+}
+
+.axis-x-label {
+  position: absolute;
+  bottom: 0;
+  left: 56px;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+  font-family: 'DM Mono', monospace;
+}
+
+.qchart {
+  position: relative;
+  height: 520px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.q-quadrants {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.q-cell {
+  padding: 14px 16px;
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.q-cell.tl { background: rgba(245,166,35,0.04); }
+.q-cell.tr { background: rgba(62,207,142,0.05); }
+.q-cell.bl { background: rgba(240,84,84,0.04); }
+.q-cell.br { background: rgba(79,142,247,0.04); }
+
+.q-name {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: 'DM Mono', monospace;
+}
+.q-cell.tl .q-name { color: rgba(245,166,35,0.6); }
+.q-cell.tr .q-name { color: rgba(62,207,142,0.6); }
+.q-cell.bl .q-name { color: rgba(240,84,84,0.6); }
+.q-cell.br .q-name { color: rgba(79,142,247,0.6); }
+
+.q-desc {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.midline-h {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(255,255,255,0.08);
+  pointer-events: none;
+}
+
+.midline-v {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed rgba(255,255,255,0.08);
+  pointer-events: none;
+}
+
+.q-plot {
+  position: absolute;
+  inset: 0;
+}
+
+.dot {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.12s, opacity 0.12s;
+  border: 1.5px solid rgba(0,0,0,0.3);
+}
+
+.dot:hover {
+  transform: translate(-50%, -50%) scale(1.7);
+  z-index: 20;
+}
+
+.dot-label {
+  position: absolute;
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  white-space: nowrap;
+  color: var(--text3);
+  transform: translate(-50%, 7px);
+  pointer-events: none;
+  letter-spacing: 0.01em;
+}
+
+/* TOOLTIP */
+.tooltip {
+  position: fixed;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 9999;
+  min-width: 220px;
+  display: none;
+}
+
+.tt-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.tt-meta {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 10px;
+}
+
+.tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--text2);
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.tt-val { font-weight: 500; color: var(--text); font-family: 'DM Mono', monospace; }
+
+.tt-divider { border-top: 1px solid var(--border); margin: 8px 0; }
+
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.02em;
+}
+
+.badge-green { background: rgba(62,207,142,0.12); color: #3ecf8e; }
+.badge-amber { background: rgba(245,166,35,0.12); color: #f5a623; }
+.badge-blue { background: rgba(79,142,247,0.12); color: #4f8ef7; }
+.badge-red { background: rgba(240,84,84,0.12); color: #f05454; }
+
+/* RANKINGS */
+.rank-table-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  background: var(--bg3);
+}
+
+tbody td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+
+tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+.rank-num {
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+  font-size: 12px;
+}
+
+.club-name { font-weight: 500; }
+
+.club-meta {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+}
+
+.bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-bg {
+  width: 72px;
+  height: 4px;
+  background: var(--bg4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.score-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  min-width: 26px;
+  color: var(--text2);
+}
+
+.final-score {
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* WEIGHTS */
+.weights-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+
+.ws-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ws-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ws-subtitle {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+}
+
+.w-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 32px;
+}
+
+.w-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.w-label {
+  font-size: 12px;
+  color: var(--text2);
+  flex: 1;
+  min-width: 160px;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  background: var(--bg4);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--bg);
+}
+
+input[type=range]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--bg);
+}
+
+.w-val {
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'DM Mono', monospace;
+  color: var(--text);
+  min-width: 36px;
+  text-align: right;
+}
+
+.weights-note {
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.6;
+  padding: 14px 18px;
+  background: rgba(79,142,247,0.05);
+  border: 1px solid rgba(79,142,247,0.12);
+  border-radius: var(--radius);
+}
+
+/* SHARE BAR */
+.share-bar {
+  margin-top: 32px;
+  padding: 16px 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.share-label {
+  font-size: 12px;
+  color: var(--text3);
+  white-space: nowrap;
+  font-family: 'DM Mono', monospace;
+}
+
+.share-url {
+  flex: 1;
+  font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text2);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 12px;
+  outline: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copy-btn {
+  padding: 7px 16px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.copy-btn:hover { opacity: 0.85; }
+.copy-btn.copied { background: var(--green); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .main { padding: 16px; }
+  .header { padding: 14px 16px; }
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .w-grid { grid-template-columns: 1fr; }
+  table { font-size: 12px; }
+  thead th, tbody td { padding: 9px 10px; }
+  .bar-bg { width: 48px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">US</div>
+    <div>
+      <div class="logo-text">Market Score Dashboard</div>
+      <div class="logo-sub">USL Club Analysis · 2025</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="pill">v1.0</span>
+    <span class="pill" id="club-count-pill">35 clubs</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('quadrant', this)">2×2 Quadrant</button>
+    <button class="tab" onclick="switchTab('rankings', this)">Rankings</button>
+    <button class="tab" onclick="switchTab('weights', this)">Model Weights</button>
+  </div>
+
+  <!-- QUADRANT VIEW -->
+  <div id="view-quadrant" class="view active">
+    <div class="summary-grid" id="summary-cards"></div>
+    <div class="filters">
+      <span class="filter-label">Filter</span>
+      <select id="league-filter" onchange="renderAll()">
+        <option value="all">All leagues</option>
+        <option value="Championship">Championship</option>
+        <option value="League One">League One</option>
+      </select>
+      <select id="type-filter" onchange="renderAll()">
+        <option value="all">All clubs</option>
+        <option value="Existing Club">Existing</option>
+        <option value="Newly-launched Club">Newly launched</option>
+      </select>
+    </div>
+    <div class="quadrant-outer">
+      <div class="axis-y-label"><span>Operator score ↑</span></div>
+      <div class="qchart" id="qchart">
+        <div class="q-quadrants">
+          <div class="q-cell tl"><div class="q-name">Good market</div><div class="q-desc">weak operator</div></div>
+          <div class="q-cell tr"><div class="q-name">Goldmine</div><div class="q-desc">strong market + operator</div></div>
+          <div class="q-cell bl"><div class="q-name">Double trouble</div><div class="q-desc">weak both</div></div>
+          <div class="q-cell br"><div class="q-name">Good operator</div><div class="q-desc">tough market</div></div>
+        </div>
+        <div class="midline-h"></div>
+        <div class="midline-v"></div>
+        <div class="q-plot" id="qplot"></div>
+      </div>
+      <div class="axis-x-label">Market score →</div>
+    </div>
+  </div>
+
+  <!-- RANKINGS VIEW -->
+  <div id="view-rankings" class="view">
+    <div class="rank-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Club</th>
+            <th>Market</th>
+            <th>Operator</th>
+            <th>Final</th>
+            <th>Quadrant</th>
+          </tr>
+        </thead>
+        <tbody id="rank-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- WEIGHTS VIEW -->
+  <div id="view-weights" class="view">
+    <div class="weights-section">
+      <div class="ws-header">
+        <span class="ws-title">Market factors</span>
+        <span class="ws-subtitle">55% of final score</span>
+      </div>
+      <div class="w-grid" id="market-weights"></div>
+    </div>
+    <div class="weights-section">
+      <div class="ws-header">
+        <span class="ws-title">Operator factors</span>
+        <span class="ws-subtitle">45% of final score</span>
+      </div>
+      <div class="w-grid" id="operator-weights"></div>
+    </div>
+    <div class="weights-note">
+      Adjust weights to stress-test assumptions. The operator leadership score reflects your team's manual assessment of club leadership quality — it currently carries 50% of the operator composite because it captures what no formula can measure. Tribal affinity (social) sits at 15% of the market composite as the primary proxy for the Sacramento / RIFC / Portland Hearts of Pine factor.
+    </div>
+  </div>
+
+  <!-- SHARE BAR -->
+  <div class="share-bar">
+    <span class="share-label">Share</span>
+    <input class="share-url" id="share-url" readonly value="" onclick="this.select()">
+    <button class="copy-btn" id="copy-btn" onclick="copyUrl()">Copy link</button>
+  </div>
+
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const RAW = [
+  {name:"Portland Hearts of Pine",league:"League One",type:"Newly-launched Club",msa:25,age:100,college:100,income:90,business:100,competition:100,capacity:100,momentum:82.5,opManual:100,social:82.5},
+  {name:"Rhode Island FC",league:"Championship",type:"Existing Club",msa:60,age:90,college:60,income:100,business:100,competition:90,capacity:75,momentum:82.5,opManual:100,social:82.5},
+  {name:"Sacramento Republic FC",league:"Championship",type:"Existing Club",msa:60,age:60,college:75,income:90,business:75,competition:80,capacity:90,momentum:57.5,opManual:100,social:50},
+  {name:"Pittsburgh Riverhounds SC",league:"Championship",type:"Existing Club",msa:60,age:100,college:90,income:75,business:45,competition:50,capacity:100,momentum:75,opManual:100,social:42.5},
+  {name:"One Knoxville SC",league:"League One",type:"Existing Club",msa:45,age:90,college:60,income:45,business:90,competition:90,capacity:45,momentum:75,opManual:100,social:72.5},
+  {name:"Louisville City FC",league:"Championship",type:"Existing Club",msa:45,age:75,college:60,income:75,business:90,competition:90,capacity:45,momentum:35,opManual:100,social:72.5},
+  {name:"Colorado Springs Switchbacks",league:"Championship",type:"Existing Club",msa:45,age:25,college:75,income:75,business:60,competition:90,capacity:90,momentum:27.5,opManual:100,social:50},
+  {name:"New Mexico United",league:"Championship",type:"Existing Club",msa:45,age:75,college:75,income:45,business:60,competition:90,capacity:60,momentum:42.5,opManual:100,social:65},
+  {name:"El Paso Locomotive FC",league:"Championship",type:"Existing Club",msa:45,age:25,college:25,income:25,business:100,competition:90,capacity:60,momentum:50,opManual:80,social:65},
+  {name:"Indy Eleven",league:"Championship",type:"Existing Club",msa:60,age:25,college:60,income:90,business:90,competition:60,capacity:75,momentum:27.5,opManual:80,social:27.5},
+  {name:"Oakland Roots SC",league:"Championship",type:"Existing Club",msa:75,age:75,college:75,income:100,business:25,competition:30,capacity:45,momentum:75,opManual:80,social:72.5},
+  {name:"Detroit City FC",league:"Championship",type:"Existing Club",msa:75,age:90,college:25,income:90,business:60,competition:10,capacity:90,momentum:35,opManual:100,social:57.5},
+  {name:"AV Alta FC",league:"League One",type:"Newly-launched Club",msa:25,age:45,college:75,income:90,business:45,competition:100,capacity:75,momentum:57.5,opManual:100,social:67.5},
+  {name:"Forward Madison FC",league:"League One",type:"Existing Club",msa:25,age:45,college:100,income:100,business:75,competition:90,capacity:75,momentum:42.5,opManual:100,social:42.5},
+  {name:"FC Naples",league:"League One",type:"Newly-launched Club",msa:25,age:100,college:45,income:25,business:25,competition:100,capacity:75,momentum:57.5,opManual:60,social:67.5},
+  {name:"Lexington SC",league:"Championship",type:"Newly-launched Club",msa:25,age:25,college:90,income:75,business:45,competition:90,capacity:45,momentum:75,opManual:100,social:27.5},
+  {name:"Tampa Bay Rowdies",league:"Championship",type:"Existing Club",msa:75,age:100,college:90,income:45,business:25,competition:50,capacity:60,momentum:62.5,opManual:100,social:42.5},
+  {name:"Richmond Kickers",league:"League One",type:"Existing Club",msa:45,age:60,college:90,income:100,business:60,competition:90,capacity:60,momentum:35,opManual:80,social:35},
+  {name:"Hartford Athletic",league:"Championship",type:"Existing Club",msa:45,age:90,college:25,income:100,business:45,competition:90,capacity:90,momentum:57.5,opManual:40,social:42.5},
+  {name:"Charleston Battery",league:"Championship",type:"Existing Club",msa:45,age:60,college:100,income:75,business:45,competition:90,capacity:60,momentum:47.5,opManual:60,social:57.5},
+  {name:"Orange County SC",league:"Championship",type:"Existing Club",msa:75,age:25,college:25,income:60,business:100,competition:10,capacity:75,momentum:62.5,opManual:60,social:50},
+  {name:"San Antonio FC",league:"Championship",type:"Existing Club",msa:60,age:25,college:45,income:60,business:90,competition:60,capacity:75,momentum:42.5,opManual:40,social:57.5},
+  {name:"Westchester SC",league:"League One",type:"Newly-launched Club",msa:100,age:75,college:75,income:45,business:100,competition:20,capacity:25,momentum:42.5,opManual:20,social:65},
+  {name:"Las Vegas Lights FC",league:"Championship",type:"Existing Club",msa:60,age:60,college:25,income:25,business:25,competition:70,capacity:25,momentum:60,opManual:60,social:100},
+  {name:"Loudoun United FC",league:"Championship",type:"Existing Club",msa:90,age:45,college:100,income:100,business:45,competition:10,capacity:25,momentum:35,opManual:40,social:72.5},
+  {name:"Birmingham Legion FC",league:"Championship",type:"Existing Club",msa:45,age:75,college:75,income:60,business:90,competition:90,capacity:25,momentum:52.5,opManual:40,social:42.5},
+  {name:"FC Tulsa",league:"Championship",type:"Existing Club",msa:45,age:45,college:45,income:45,business:90,competition:90,capacity:45,momentum:20,opManual:40,social:42.5},
+  {name:"Greenville Triumph SC",league:"League One",type:"Existing Club",msa:45,age:25,college:60,income:45,business:90,competition:90,capacity:25,momentum:42.5,opManual:60,social:35},
+  {name:"Chattanooga Red Wolves SC",league:"League One",type:"Existing Club",msa:25,age:75,college:90,income:45,business:25,competition:90,capacity:45,momentum:20,opManual:20,social:57.5},
+  {name:"Phoenix Rising FC",league:"Championship",type:"Existing Club",msa:90,age:45,college:45,income:60,business:45,competition:10,capacity:45,momentum:20,opManual:60,social:35},
+  {name:"Charlotte Independence",league:"League One",type:"Existing Club",msa:60,age:45,college:90,income:75,business:90,competition:20,capacity:25,momentum:20,opManual:20,social:27.5},
+  {name:"Spokane Velocity FC",league:"League One",type:"Existing Club",msa:25,age:60,college:60,income:25,business:25,competition:90,capacity:25,momentum:20,opManual:20,social:42.5},
+  {name:"Union Omaha",league:"League One",type:"Existing Club",msa:45,age:25,college:75,income:100,business:90,competition:90,capacity:25,momentum:20,opManual:40,social:50},
+  {name:"Monterey Bay FC",league:"Championship",type:"Existing Club",msa:25,age:90,college:25,income:75,business:90,competition:100,capacity:45,momentum:20,opManual:60,social:35},
+  {name:"Miami FC",league:"Championship",type:"Existing Club",msa:90,age:100,college:75,income:25,business:25,competition:10,capacity:25,momentum:47.5,opManual:20,social:20},
+];
+
+const WEIGHTS = {
+  mMSA:     { label:"MSA size",                  val:15, group:"market" },
+  mComp:    { label:"Competition (inverted)",     val:20, group:"market" },
+  mAge:     { label:"Age profile",                val:8,  group:"market" },
+  mCollege: { label:"Education level",            val:7,  group:"market" },
+  mIncome:  { label:"Income / cost of living",    val:10, group:"market" },
+  mBusiness:{ label:"Business density",           val:5,  group:"market" },
+  mSocial:  { label:"Tribal affinity (social)",   val:15, group:"market" },
+  oManual:  { label:"Leadership quality (manual)",val:50, group:"operator" },
+  oCapacity:{ label:"Stadium fill rate",          val:20, group:"operator" },
+  oMomentum:{ label:"Momentum (YoY + sellouts)",  val:20, group:"operator" },
+  oSocial:  { label:"Digital engagement",         val:10, group:"operator" },
+};
+
+const FINAL_MKT = 0.55;
+const FINAL_OP  = 0.45;
+
+const SHORT = {
+  "Portland Hearts of Pine":"Portland HoP","Rhode Island FC":"RIFC",
+  "Sacramento Republic FC":"Sacramento","Pittsburgh Riverhounds SC":"Pittsburgh",
+  "Colorado Springs Switchbacks":"Col Springs","New Mexico United":"NM United",
+  "El Paso Locomotive FC":"El Paso","Louisville City FC":"Louisville",
+  "One Knoxville SC":"Knoxville","Detroit City FC":"Detroit City",
+  "AV Alta FC":"AV Alta","Forward Madison FC":"Madison","FC Naples":"Naples",
+  "Lexington SC":"Lexington","Tampa Bay Rowdies":"Tampa Bay",
+  "Richmond Kickers":"Richmond","Hartford Athletic":"Hartford",
+  "Charleston Battery":"Charleston","Orange County SC":"OC SC",
+  "San Antonio FC":"San Antonio","Westchester SC":"Westchester",
+  "Las Vegas Lights FC":"Las Vegas","Loudoun United FC":"Loudoun",
+  "Birmingham Legion FC":"Birmingham","FC Tulsa":"Tulsa",
+  "Greenville Triumph SC":"Greenville","Chattanooga Red Wolves SC":"Chattanooga",
+  "Phoenix Rising FC":"Phoenix","Charlotte Independence":"Charlotte",
+  "Spokane Velocity FC":"Spokane","Union Omaha":"Omaha",
+  "Monterey Bay FC":"Monterey Bay","Miami FC":"Miami FC",
+  "Oakland Roots SC":"Oakland","Indy Eleven":"Indy Eleven",
+};
+
+function calcScores() {
+  const mSum = Object.values(WEIGHTS).filter(w=>w.group==="market").reduce((a,w)=>a+w.val,0)||1;
+  const oSum = Object.values(WEIGHTS).filter(w=>w.group==="operator").reduce((a,w)=>a+w.val,0)||1;
+  return RAW.map(c => {
+    const mScore = (c.msa*WEIGHTS.mMSA.val + c.competition*WEIGHTS.mComp.val + c.age*WEIGHTS.mAge.val +
+      c.college*WEIGHTS.mCollege.val + c.income*WEIGHTS.mIncome.val + c.business*WEIGHTS.mBusiness.val +
+      c.social*WEIGHTS.mSocial.val) / mSum;
+    const oScore = (c.opManual*WEIGHTS.oManual.val + c.capacity*WEIGHTS.oCapacity.val +
+      c.momentum*WEIGHTS.oMomentum.val + c.social*WEIGHTS.oSocial.val) / oSum;
+    const finalScore = mScore*FINAL_MKT + oScore*FINAL_OP;
+    const quad = mScore>=50 && oScore>=50 ? "goldmine"
+      : mScore>=50 && oScore<50  ? "good-market"
+      : mScore<50  && oScore>=50 ? "good-operator"
+      : "double-trouble";
+    return {...c, mScore, oScore, finalScore, quad};
+  });
+}
+
+function dotColor(q) {
+  return {goldmine:"#3ecf8e","good-market":"#f5a623","good-operator":"#4f8ef7","double-trouble":"#f05454"}[q]||"#888";
+}
+
+function quadBadge(q) {
+  const m = {
+    goldmine:       ["badge-green","Goldmine"],
+    "good-market":  ["badge-amber","Good market"],
+    "good-operator":["badge-blue","Good operator"],
+    "double-trouble":["badge-red","Double trouble"],
+  };
+  const [c,l] = m[q]||["badge-red","?"];
+  return `<span class="badge ${c}">${l}</span>`;
+}
+
+function getFiltered(data) {
+  const lf = document.getElementById("league-filter").value;
+  const tf = document.getElementById("type-filter").value;
+  return data.filter(d=>(lf==="all"||d.league===lf)&&(tf==="all"||d.type===tf));
+}
+
+function renderSummary(data) {
+  const a = calcScores();
+  const g=a.filter(d=>d.quad==="goldmine").length;
+  const gm=a.filter(d=>d.quad==="good-market").length;
+  const go=a.filter(d=>d.quad==="good-operator").length;
+  const dt=a.filter(d=>d.quad==="double-trouble").length;
+  document.getElementById("summary-cards").innerHTML = `
+    <div class="summary-card"><div class="sc-label">Goldmine</div><div class="sc-val" style="color:#3ecf8e">${g}</div><div class="sc-sub">strong market + operator</div></div>
+    <div class="summary-card"><div class="sc-label">Good market</div><div class="sc-val" style="color:#f5a623">${gm}</div><div class="sc-sub">weak operator</div></div>
+    <div class="summary-card"><div class="sc-label">Good operator</div><div class="sc-val" style="color:#4f8ef7">${go}</div><div class="sc-sub">tough market</div></div>
+    <div class="summary-card"><div class="sc-label">Double trouble</div><div class="sc-val" style="color:#f05454">${dt}</div><div class="sc-sub">both weak</div></div>
+  `;
+  document.getElementById("club-count-pill").textContent = a.length + " clubs";
+}
+
+function renderQuadrant(data) {
+  const plot = document.getElementById("qplot");
+  plot.innerHTML = "";
+  getFiltered(data).forEach(d => {
+    const x = Math.min(97, Math.max(3, d.mScore));
+    const y = Math.min(97, Math.max(3, 100 - d.oScore));
+    const dot = document.createElement("div");
+    dot.className = "dot";
+    dot.style.cssText = `left:${x}%;top:${y}%;width:${d.league==="Championship"?13:10}px;height:${d.league==="Championship"?13:10}px;background:${dotColor(d.quad)};`;
+    dot.addEventListener("mouseenter", ev => showTip(ev, d));
+    dot.addEventListener("mouseleave", () => { document.getElementById("tooltip").style.display="none"; });
+    dot.addEventListener("mousemove", moveTip);
+    plot.appendChild(dot);
+    const lbl = document.createElement("div");
+    lbl.className = "dot-label";
+    lbl.style.cssText = `left:${x}%;top:${y}%;`;
+    lbl.textContent = SHORT[d.name] || d.name.split(" ").slice(0,2).join(" ");
+    plot.appendChild(lbl);
+  });
+}
+
+function showTip(ev, d) {
+  const tt = document.getElementById("tooltip");
+  tt.innerHTML = `
+    <div class="tt-name">${d.name}</div>
+    <div class="tt-meta">${d.league} · ${d.type}</div>
+    <div class="tt-row"><span>Market score</span><span class="tt-val">${Math.round(d.mScore)}</span></div>
+    <div class="tt-row"><span>Operator score</span><span class="tt-val">${Math.round(d.oScore)}</span></div>
+    <div class="tt-divider"></div>
+    <div class="tt-row"><span>Final score</span><span class="tt-val">${Math.round(d.finalScore)}</span></div>
+    <div style="margin-top:8px">${quadBadge(d.quad)}</div>
+  `;
+  tt.style.display = "block";
+  moveTip(ev);
+}
+
+function moveTip(ev) {
+  const tt = document.getElementById("tooltip");
+  const x = ev.clientX + 14;
+  const y = ev.clientY - 10;
+  tt.style.left = Math.min(x, window.innerWidth - 240) + "px";
+  tt.style.top = Math.min(y, window.innerHeight - 200) + "px";
+}
+
+function renderRankings(data) {
+  const sorted = [...data].sort((a,b)=>b.finalScore-a.finalScore);
+  document.getElementById("rank-body").innerHTML = sorted.map((d,i)=>`
+    <tr>
+      <td><span class="rank-num">${i+1}</span></td>
+      <td>
+        <div class="club-name">${d.name}</div>
+        <div class="club-meta">${d.market||d.name}</div>
+      </td>
+      <td>
+        <div class="bar-wrap">
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(d.mScore)}%;background:#4f8ef7"></div></div>
+          <span class="score-num">${Math.round(d.mScore)}</span>
+        </div>
+      </td>
+      <td>
+        <div class="bar-wrap">
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(d.oScore)}%;background:#3ecf8e"></div></div>
+          <span class="score-num">${Math.round(d.oScore)}</span>
+        </div>
+      </td>
+      <td><span class="final-score">${Math.round(d.finalScore)}</span></td>
+      <td>${quadBadge(d.quad)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderWeightSliders(groupId, groupName) {
+  const el = document.getElementById(groupId);
+  el.innerHTML = Object.entries(WEIGHTS)
+    .filter(([k,w])=>w.group===groupName)
+    .map(([key,w])=>`
+      <div class="w-row">
+        <span class="w-label">${w.label}</span>
+        <input type="range" min="0" max="100" step="5" value="${w.val}" id="w-${key}" oninput="updateWeight('${key}',this.value)">
+        <span class="w-val" id="wv-${key}">${w.val}%</span>
+      </div>
+    `).join("");
+}
+
+function updateWeight(key, val) {
+  WEIGHTS[key].val = parseInt(val);
+  document.getElementById("wv-"+key).textContent = val + "%";
+  renderAll();
+  updateShareUrl();
+}
+
+function renderAll() {
+  const data = calcScores();
+  renderSummary(data);
+  renderQuadrant(data);
+  renderRankings(data);
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("view-"+name).classList.add("active");
+}
+
+// URL STATE — encode weights into query params
+function updateShareUrl() {
+  const params = new URLSearchParams();
+  Object.entries(WEIGHTS).forEach(([k,w]) => params.set(k, w.val));
+  const url = window.location.origin + window.location.pathname + "?" + params.toString();
+  document.getElementById("share-url").value = url;
+}
+
+function loadFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  Object.entries(WEIGHTS).forEach(([k,w]) => {
+    const v = params.get(k);
+    if (v !== null) {
+      WEIGHTS[k].val = parseInt(v);
+      const slider = document.getElementById("w-"+k);
+      const label = document.getElementById("wv-"+k);
+      if (slider) slider.value = WEIGHTS[k].val;
+      if (label) label.textContent = WEIGHTS[k].val + "%";
+    }
+  });
+}
+
+function copyUrl() {
+  const url = document.getElementById("share-url").value;
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById("copy-btn");
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "Copy link"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+// INIT
+renderWeightSliders("market-weights", "market");
+renderWeightSliders("operator-weights", "operator");
+loadFromUrl();
+renderAll();
+updateShareUrl();
+</script>
+</body>
+</html>
